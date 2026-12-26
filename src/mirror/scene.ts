@@ -37,6 +37,8 @@ export class Mirror {
   private raf = 0
   private last = 0
   private clock = 0
+  private pace = 0.016
+  private count = 0
   private hot: string | null = null
   private mouse = new Vector2()
   private sway = new Vector2()
@@ -213,6 +215,7 @@ export class Mirror {
     const dt = Math.min(0.05, (now - this.last) / 1000)
     this.last = now
     this.clock += dt
+    this.keepUp(dt)
     if (this.goal) {
       const g = this.goal
       const t = Math.min(1, (now - g.t0) / g.ms)
@@ -240,6 +243,15 @@ export class Mirror {
       l.u.uHot.value = l.lift
     }
     this.paint()
+  }
+
+  /** On a slow graphics chip, draw fewer pixels until movement is smooth again. */
+  private keepUp(dt: number) {
+    this.pace += (dt - this.pace) * 0.06
+    if (++this.count < 45 || this.pace < 0.024) return
+    this.count = 0
+    const now = this.gl.getPixelRatio()
+    if (now > 0.8) this.gl.setPixelRatio(Math.max(0.75, now * 0.78))
   }
 
   start() {

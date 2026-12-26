@@ -148,7 +148,7 @@ function circle(tall: boolean, ids: string[]): Shape {
   return {
     pieces, wires,
     slivers: dust(r, tall ? 34 : 60, () => { const t = r() * 6.283, k = 0.8 + r() * 1.1; return [Math.cos(t) * k * (tall ? 1 : 2.3), -0.35 + r() * (tall ? 3.4 : 2.6), Math.sin(t) * k - 0.4] }),
-    frame: tall ? { w: 1.42, h: 2.42, y: 1.26 } : { w: 3.02, h: 1.66, y: 1.12 },
+    frame: tall ? { w: 1.42, h: 2.42, y: 1.26 } : { w: 3.76, h: 1.66, y: 1.12 },
     world: tall ? 1.22 : 1.62,
   }
 }

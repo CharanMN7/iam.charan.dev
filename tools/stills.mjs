@@ -7,7 +7,7 @@ import sharp from 'sharp'
 const out = new URL('../src/stills/', import.meta.url).pathname
 mkdirSync(out, { recursive: true })
 const b = await chromium.launch({ executablePath: process.env.CHROME ?? '/usr/bin/google-chrome', args: ['--use-angle=gl-egl', '--ignore-gpu-blocklist', ...(process.env.CI ? ['--no-sandbox'] : [])] })
-await Promise.all(['burst', 'circle', 'pane'].flatMap(view => ['wide', 'tall'].map(async shape => {
+const files = await Promise.all(['burst', 'circle', 'pane'].flatMap(view => ['wide', 'tall'].map(async shape => {
   const p = await b.newPage({ viewport: shape === 'wide' ? { width: 1400, height: 800 } : { width: 720, height: 1300 } })
   await p.goto(`http://localhost:5210/?view=${view}`)
   await p.waitForFunction(() => window.__mirror && document.documentElement.classList.contains('live'), null, { timeout: 60000 })
@@ -21,9 +21,13 @@ await Promise.all(['burst', 'circle', 'pane'].flatMap(view => ['wide', 'tall'].m
     return { url: m.still(), outline: { w: Math.round((1000 * w) / h), pieces } }
   }, shape === 'tall')
   const name = `${view}-${shape}`
-  await sharp(Buffer.from(url.split(',')[1], 'base64')).webp({ quality: 86, alphaQuality: 90, effort: 6 }).toFile(`${out}${name}.webp`)
-  writeFileSync(`${out}${name}.json`, JSON.stringify(outline))
-  console.log(name)
   await p.close()
+  return { name, outline, webp: await sharp(Buffer.from(url.split(',')[1], 'base64')).webp({ quality: 86, alphaQuality: 90, effort: 6 }).toBuffer() }
 })))
 await b.close()
+// Written last: the dev server reloads its pages when a still changes.
+for (const f of files) {
+  writeFileSync(`${out}${f.name}.webp`, f.webp)
+  writeFileSync(`${out}${f.name}.json`, JSON.stringify(f.outline))
+  console.log(f.name)
+}
