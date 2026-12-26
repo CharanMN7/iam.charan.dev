@@ -175,7 +175,7 @@ export default function Mirror({ pictures }: { pictures: Pictures }) {
     root().dataset.view = v
     const u = new URL(location.href)
     u.searchParams.set('view', v)
-    history.replaceState(null, '', u)
+    try { history.replaceState(null, '', u) } catch { /* inside a preview frame the address may be off limits */ }
     const m = live.current
     if (!m) return
     const c = canvas.current!
